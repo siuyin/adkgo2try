@@ -47,14 +47,15 @@ If a tool call returns an error, explain the issue clearly to the user instead o
 }
 
 type headerTransport struct {
-	base   http.RoundTripper
-	header string
-	value  string
+	base    http.RoundTripper
+	headers map[string]string
 }
 
 func (t *headerTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	clone := req.Clone(req.Context())
-	clone.Header.Set(t.header, t.value)
+	for k, v := range t.headers {
+		clone.Header[k] = []string{v}
+	}
 	base := t.base
 	if base == nil {
 		base = http.DefaultTransport
@@ -66,11 +67,11 @@ func searchTool() tool.Toolset {
 	httpClient := &http.Client{
 		Transport: &headerTransport{
 			base: http.DefaultTransport,
-			//header: "X-Tavily-Access-Mode",
-			//value:  "keyless",
-			header: "Authorization",
-			value:  "Bearer " + dflt.EnvString("TAVILY_API_KEY", "your-api-key"),
-		},
+			headers: map[string]string{
+				//"X-Tavily-Access-Mode": "keyless",
+				"Authorization":      "Bearer " + dflt.EnvString("TAVILY_API_KEY", "your-api-key"),
+				"DEFAULT_PARAMETERS": `{"max_results": 3, "include_raw_content": false}`,
+			}},
 	}
 	tavilyMCP, err := mcptoolset.New(mcptoolset.Config{
 		Transport: &mcp.StreamableClientTransport{
