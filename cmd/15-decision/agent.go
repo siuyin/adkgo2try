@@ -20,21 +20,22 @@ func main() {
 	apiVer := "v1beta"
 	strs := []string{
 		"I was charged twice for my order",
+		"我的订单被扣了两次款。",
 		"My router keeps rebooting",
+		"எனது ரௌட்டர் அடிக்கடி ரீபூட் ஆகிறது",
 		"I placed my order two weeks ago. I still haven't received it.",
 		"I placed my order two weeks ago. I still haven't received it. And my credit card was charged twice!",
 		"My wife called my to pick up some milk on the way home.",
 	}
 	inp := randChoice(strs)
 	fmt.Println(inp)
-	instr := "Which department should handle this request?"
 	req := operations.CreateDecisionRequest{
 		APIVersion: &apiVer,
 		Body: decisions.CreateDecisionRequest{
 			Model: "gemini-decision-1",
 			Input: decisions.Input{Str: &inp, Type: decisions.InputTypeStr},
 			Questions: map[string]decisions.Question{
-				"department": decisions.Question{
+				"department": {
 					ChoiceQuestion: &decisions.ChoiceQuestion{
 						Criteria: map[string]string{
 							"billing":   "Payments, invoices and refunds",
@@ -43,7 +44,22 @@ func main() {
 							"other":     "Anything outside these categories",
 						},
 						Instructions: decisions.ChoiceQuestionInstructions{
-							Str:  &instr,
+							Str:  toPtr("Which department should handle this request?"),
+							Type: decisions.ChoiceQuestionInstructionsTypeStr,
+						},
+					},
+					Type: decisions.QuestionTypeChoice,
+				},
+				"language": {
+					ChoiceQuestion: &decisions.ChoiceQuestion{
+						Criteria: map[string]string{
+							"english": "Input was mainly in English",
+							"chinese": "Input was mainly in simplfied or traditional Chinese",
+							"tamil":   "Input was mainly in tamil",
+							"other":   "Anything outside these categories",
+						},
+						Instructions: decisions.ChoiceQuestionInstructions{
+							Str:  toPtr("Which language was the input mainly written in?"),
 							Type: decisions.ChoiceQuestionInstructionsTypeStr,
 						},
 					},
@@ -58,17 +74,23 @@ func main() {
 		log.Fatalf("decisions create: %v", err)
 	}
 
-	ans := resp.CreateDecisionResponse.GetAnswers()["department"].ChoiceAnswer
-	if ans.Confidence < 0.9 {
-		fmt.Printf("Confidence: %v that \"%s\" handles request.\nRecommend manual review.\n", ans.Confidence, ans.Choice)
-		return
+	ans := resp.CreateDecisionResponse.GetAnswers()
+	for k, v := range ans {
+		fmt.Printf("question: %s\n", k)
+		if v.ChoiceAnswer.Confidence < 0.9 {
+			fmt.Printf("Choice: %s. Confidence: %v.\nRecommend manual review.\n", v.ChoiceAnswer.Choice, v.ChoiceAnswer.Confidence)
+			continue
+		}
+		fmt.Printf("choice: %s, confidence: %v, probabilities: %v\n---\n", v.ChoiceAnswer.Choice, v.ChoiceAnswer.Confidence, v.ChoiceAnswer.Probabilities)
 	}
-
-	fmt.Printf("choice: %s, confidence: %v, probabilities: %v\n", ans.Choice, ans.Confidence, ans.Probabilities)
 }
 
 func randChoice(strs []string) string {
 	n := int32(len(strs))
 	i := int(rand.Int31n(n))
 	return strs[i]
+}
+
+func toPtr(str string) *string {
+	return &str
 }
