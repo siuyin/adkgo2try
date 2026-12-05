@@ -45,7 +45,7 @@ func main() {
 							"other":     "Anything outside these categories",
 						},
 						Instructions: decisions.ChoiceQuestionInstructions{
-							Str:  toPtr("Which department should handle this request?"),
+							Str:  new("Which department should handle this request?"),
 							Type: decisions.ChoiceQuestionInstructionsTypeStr,
 						},
 					},
@@ -61,7 +61,7 @@ func main() {
 							"other":   "Anything outside these categories",
 						},
 						Instructions: decisions.ChoiceQuestionInstructions{
-							Str:  toPtr("Which language was the input mainly written in?"),
+							Str:  new("Which language was the input mainly written in?"),
 							Type: decisions.ChoiceQuestionInstructionsTypeStr,
 						},
 					},
@@ -88,11 +88,7 @@ func main() {
 }
 
 func randChoice(strs []string) string {
-	n := int32(len(strs))
-	i := int(rand.Int31n(n))
+	n := len(strs)
+	i := rand.Intn(n)
 	return strs[i]
-}
-
-func toPtr(str string) *string {
-	return &str
 }
