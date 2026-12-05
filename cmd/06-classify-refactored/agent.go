@@ -90,7 +90,9 @@ func categorize(msg string) string {
 func bugNode() *workflow.FunctionNode {
 	return workflow.NewFunctionNode("response_1_bug",
 		func(_ agent.Context, msg string) (string, error) {
-			return "Handling bug...: " + msg, nil
+			out := "Handling bug: " + msg
+			fmt.Println(out)
+			return out, nil
 		},
 		workflow.NodeConfig{},
 	)
@@ -98,7 +100,9 @@ func bugNode() *workflow.FunctionNode {
 func supportNode() *workflow.FunctionNode {
 	return workflow.NewFunctionNode("response_2_support",
 		func(_ agent.Context, msg string) (string, error) {
-			return "Handling customer support...: " + msg, nil
+			out := "Handling customer support: " + msg
+			fmt.Println(out)
+			return out, nil
 		},
 		workflow.NodeConfig{},
 	)
@@ -106,7 +110,9 @@ func supportNode() *workflow.FunctionNode {
 func logisticsNode() *workflow.FunctionNode {
 	return workflow.NewFunctionNode("response_3_logistics",
 		func(_ agent.Context, msg string) (string, error) {
-			return "Handling logistics...: " + msg, nil
+			out := "Handling logistics: " + msg
+			fmt.Println(out)
+			return out, nil
 		},
 		workflow.NodeConfig{},
 	)
