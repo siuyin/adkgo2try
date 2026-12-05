@@ -24,6 +24,7 @@ func main() {
 		"My router keeps rebooting",
 		"எனது ரௌட்டர் அடிக்கடி ரீபூட் ஆகிறது",
 		"I placed my order two weeks ago. I still haven't received it.",
+		"Saya dah bayar. Kenapa barang tidak sampai lagi?",
 		"I placed my order two weeks ago. I still haven't received it. And my credit card was charged twice!",
 		"My wife called my to pick up some milk on the way home.",
 	}
@@ -56,6 +57,7 @@ func main() {
 							"english": "Input was mainly in English",
 							"chinese": "Input was mainly in simplfied or traditional Chinese",
 							"tamil":   "Input was mainly in tamil",
+							"malay":   "Input was mainly in malay",
 							"other":   "Anything outside these categories",
 						},
 						Instructions: decisions.ChoiceQuestionInstructions{
