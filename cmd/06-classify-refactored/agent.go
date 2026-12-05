@@ -114,8 +114,8 @@ func decisionModel(msg string) string {
 				"department": decisions.Question{
 					ChoiceQuestion: &decisions.ChoiceQuestion{
 						Criteria: map[string]string{
-							"BUG":              "Software or firmware issues, potentially incorrect documentation.",
-							"CUSTOMER_SUPPORT": "Problems using the product, request for assistance/help.",
+							"BUG":              "Mention bug, error or similar. Software or firmware issues, potentially incorrect documentation.",
+							"CUSTOMER_SUPPORT": "Mention help or similar. Problems using the product, request for assistance/help.",
 							"LOGISTICS":        "Anything outside these categories",
 						},
 						Instructions: decisions.ChoiceQuestionInstructions{
