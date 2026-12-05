@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"math/rand"
 
 	"google.golang.org/genai"
 	"google.golang.org/genai/interactions/models/decisions"
@@ -17,11 +18,15 @@ func main() {
 	}
 
 	apiVer := "v1beta"
-	//inp := "I was charged twice for my order"
-	//inp := "My router keeps rebooting"
-	//inp := "I placed my order two weeks ago. I still haven't received it."
-	inp := "I placed my order two weeks ago. I still haven't received it. And my credit card was charged twice!"
-	//inp := "My wife called my to pick up some milk on the way home."
+	strs := []string{
+		"I was charged twice for my order",
+		"My router keeps rebooting",
+		"I placed my order two weeks ago. I still haven't received it.",
+		"I placed my order two weeks ago. I still haven't received it. And my credit card was charged twice!",
+		"My wife called my to pick up some milk on the way home.",
+	}
+	inp := randChoice(strs)
+	fmt.Println(inp)
 	instr := "Which department should handle this request?"
 	req := operations.CreateDecisionRequest{
 		APIVersion: &apiVer,
@@ -60,4 +65,10 @@ func main() {
 	}
 
 	fmt.Printf("choice: %s, confidence: %v, probabilities: %v\n", ans.Choice, ans.Confidence, ans.Probabilities)
+}
+
+func randChoice(strs []string) string {
+	n := int32(len(strs))
+	i := int(rand.Int31n(n))
+	return strs[i]
 }
