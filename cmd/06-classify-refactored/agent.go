@@ -14,9 +14,21 @@ import (
 	"google.golang.org/adk/v2/session"
 	"google.golang.org/adk/v2/workflow"
 	"google.golang.org/genai"
+	"google.golang.org/genai/interactions/models/decisions"
+	"google.golang.org/genai/interactions/models/operations"
+)
+
+var (
+	cl  *genai.Client
+	err error
 )
 
 func main() {
+	cl, err = genai.NewClient(context.Background(), nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	a, err := newProcessPipeline()
 	if err != nil {
 		log.Fatal("could not create sequential agent workflow: ", err)
@@ -61,7 +73,8 @@ func classifyNode() *workflow.FunctionNode {
 type nilOutput any
 
 func classifyMessage(ctx agent.Context, msg string, emit func(*session.Event) error) (nilOutput, error) {
-	category := categorize(msg)
+	//category := categorize(msg)
+	category := decisionModel(msg)
 
 	ev := session.NewEvent(ctx, ctx.InvocationID())
 	ev.Routes = []string{category} // drives edge dispatch
@@ -74,6 +87,7 @@ func classifyMessage(ctx agent.Context, msg string, emit func(*session.Event) er
 
 	return nil, nil // nil suppresses the automatic terminal event
 }
+
 func categorize(msg string) string {
 	category := "LOGISTICS"
 	lower := strings.ToLower(msg)
@@ -85,6 +99,44 @@ func categorize(msg string) string {
 	}
 
 	return category
+}
+
+func decisionModel(msg string) string {
+	apiVer := "v1beta"
+	inp := msg
+	instr := "Which department should handle this request?"
+	req := operations.CreateDecisionRequest{
+		APIVersion: &apiVer,
+		Body: decisions.CreateDecisionRequest{
+			Model: "gemini-decision-1",
+			Input: decisions.Input{Str: &inp, Type: decisions.InputTypeStr},
+			Questions: map[string]decisions.Question{
+				"department": decisions.Question{
+					ChoiceQuestion: &decisions.ChoiceQuestion{
+						Criteria: map[string]string{
+							"BUG":              "Software or firmware issues, potentially incorrect documentation.",
+							"CUSTOMER_SUPPORT": "Problems using the product, request for assistance/help.",
+							"LOGISTICS":        "Anything outside these categories",
+						},
+						Instructions: decisions.ChoiceQuestionInstructions{
+							Str:  &instr,
+							Type: decisions.ChoiceQuestionInstructionsTypeStr,
+						},
+					},
+					Type: decisions.QuestionTypeChoice,
+				},
+			},
+		},
+	}
+
+	resp, err := cl.Decisions.Create(context.Background(), req)
+	if err != nil {
+		log.Fatalf("decisions create: %v", err)
+	}
+
+	ans := resp.CreateDecisionResponse.GetAnswers()["department"].ChoiceAnswer
+	log.Printf("Choice: %s, Confidence: %v\n", ans.Choice, ans.Confidence)
+	return ans.Choice
 }
 
 func bugNode() *workflow.FunctionNode {
