@@ -16,7 +16,7 @@ import (
 
 func greetingAgent() agent.Agent {
 	model, err := gemini.NewModel(context.Background(),
-		dflt.EnvString("GREETING_MODEL", "gemma-4-31b-it"), &genai.ClientConfig{})
+		dflt.EnvString("GREETING_MODEL", "gemini-3.5-flash-lite"), &genai.ClientConfig{})
 	if err != nil {
 		log.Fatal("could not create greeting model")
 	}

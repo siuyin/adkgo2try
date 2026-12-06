@@ -19,7 +19,7 @@ import (
 
 func main() {
 	ctx := context.Background()
-	modelName := dflt.EnvString("MODEL", "gemma-4-31b-it")
+	modelName := dflt.EnvString("MODEL", "gemini-3.5-flash-lite")
 	model, err := gemini.NewModel(ctx, modelName, &genai.ClientConfig{
 		APIKey: os.Getenv("GOOGLE_API_KEY"),
 	})

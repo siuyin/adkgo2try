@@ -15,7 +15,7 @@ import (
 
 func farewellAgent() agent.Agent {
 	model, err := gemini.NewModel(context.Background(),
-		dflt.EnvString("GOODBYE_MODEL", "gemma-4-31b-it"), &genai.ClientConfig{})
+		dflt.EnvString("GOODBYE_MODEL", "gemini-3.5-flash-lite"), &genai.ClientConfig{})
 	if err != nil {
 		log.Fatal("could not create goodbye model.")
 	}
