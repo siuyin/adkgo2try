@@ -67,6 +67,8 @@ func main() {
 			var tzIdentifier string
 			if strings.EqualFold(args.City, "new york") {
 				tzIdentifier = "America/New_York"
+			} else if strings.EqualFold(args.City, "singapore") {
+				tzIdentifier = "Asia/Singapore"
 			} else {
 				return map[string]any{
 					"status":        "error",
