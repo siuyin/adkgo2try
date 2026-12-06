@@ -15,7 +15,7 @@ import (
 )
 
 func main() {
-	modelName := dflt.EnvString("MODEL", "gemma-4-31b-it")
+	modelName := dflt.EnvString("MODEL", "gemini-3.5-flash-lite")
 	ctx := context.Background()
 	model, _ := gemini.NewModel(ctx, modelName, nil)
 	a, _ := llmagent.New(llmagent.Config{
