@@ -51,21 +51,11 @@ func newNestedWorkflows() (agent.Agent, error) {
 	)
 	innerStep2 := workflow.NewFunctionNode("inner_step_2",
 		func(ctx agent.Context, spanish string) (string, error) {
-			ctx.State().Set("output", "EN "+spanish)
+			//ctx.State().Set("output", "EN "+spanish)
 			return "[EN] " + spanish, nil // simulate translation back to English
 		},
 		workflow.NodeConfig{},
 	)
-
-	// workflowB is a self-contained inner graph.
-	workflowB, err := workflowagent.New(workflowagent.Config{
-		Name:        "workflow_B",
-		Description: "Translates input to Spanish then back to English.",
-		Edges:       workflow.Chain(workflow.Start, innerStep1, innerStep2),
-	})
-	if err != nil {
-		return nil, fmt.Errorf("workflowB: %w", err)
-	}
 
 	// --- Outer graph ---
 	taskA1 := workflow.NewFunctionNode("task_A1",
@@ -76,26 +66,23 @@ func newNestedWorkflows() (agent.Agent, error) {
 	)
 
 	finalNode := workflow.NewFunctionNode("final_node",
-		//func(_ agent.Context, result string) (string, error) {
-		//	return "Final: " + result, nil
-		func(ctx agent.Context, res string) (string, error) {
-			out, _ := ctx.State().Get("output")
-			return "Final: " + out.(string), nil
+		func(_ agent.Context, result string) (string, error) {
+			return "Final: " + result, nil
 		},
 		workflow.NodeConfig{},
 	)
 
-	// workflow.NewAgentNode wraps workflowB so it can be placed as a node
+	// workflow.NewWorkflowNode wraps inner_workflow so it can be placed as a node
 	// in the outer graph's edges slice.
-	innerNode, err := workflow.NewAgentNode(workflowB, workflow.NodeConfig{})
+	innerNode, err := workflow.NewWorkflowNode("inner_workflow",
+		workflow.Chain(workflow.Start, innerStep1, innerStep2))
 	if err != nil {
-		return nil, fmt.Errorf("NewAgentNode(workflowB): %w", err)
+		return nil, fmt.Errorf("NewWorkflowNode(inner_workflow): %w", err)
 	}
 
 	return workflowagent.New(workflowagent.Config{
 		Name:        "parent_workflow",
 		Description: "Runs task_A1 then the nested workflow_B then final_node.",
 		Edges:       workflow.Chain(workflow.Start, taskA1, innerNode, finalNode),
-		SubAgents:   []agent.Agent{workflowB},
 	})
 }
