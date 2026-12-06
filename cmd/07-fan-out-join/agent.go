@@ -51,19 +51,19 @@ func main() {
 func newParallelFanOut() (agent.Agent, error) {
 	researchA := workflow.NewFunctionNode("research_A",
 		func(_ agent.Context, _ any) (string, error) {
-			return "Fact about renewable energy.", nil
+			return "Facts about renewable energy.", nil
 		},
 		workflow.NodeConfig{},
 	)
 	researchB := workflow.NewFunctionNode("research_B",
 		func(_ agent.Context, _ any) (string, error) {
-			return "Fact about electric vehicles.", nil
+			return "Facts about electric vehicles.", nil
 		},
 		workflow.NodeConfig{},
 	)
 	researchC := workflow.NewFunctionNode("research_C",
 		func(_ agent.Context, _ any) (string, error) {
-			return "Fact about carbon capture.", nil
+			return "Facts about carbon capture.", nil
 		},
 		workflow.NodeConfig{},
 	)
