@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"log"
@@ -70,27 +71,25 @@ func main() {
 		},
 		func(ctx agent.Context, args CityArgs) (map[string]any, error) {
 			var tzIdentifier string
-			if strings.EqualFold(args.City, "new york") {
-				tzIdentifier = "America/New_York"
-			} else if strings.EqualFold(args.City, "singapore") {
-				tzIdentifier = "Asia/Singapore"
-			} else {
+			fc, err := geoCodeAPI(args.City)
+			if err != nil {
 				return map[string]any{
 					"status":        "error",
 					"error_message": "Sorry, I don't have timezone information for " + args.City + ".",
 				}, nil
 			}
 
+			v := fc.Features[0].Properties
+			tzIdentifier = v.Timezone.Name
 			tz, err := time.LoadLocation(tzIdentifier)
 			if err != nil {
 				return nil, err
 			}
 
 			now := time.Now().In(tz)
-			report := "The current time in " + args.City + " is " + now.Format("2006-01-02 15:04:05 MST-0700")
 			return map[string]any{
 				"status": "success",
-				"report": report,
+				"report": fmt.Sprintf("city: %s, country: %s, current_time: %s, timezone: %s", v.City, v.Country, now, v.Timezone.Name),
 			}, nil
 		},
 	)
@@ -103,7 +102,7 @@ func main() {
 		Name:        "weather_time_agent",
 		Model:       model,
 		Description: "Agent to answer questions about the time and weather in a city.",
-		Instruction: "You are a helpful agent who can answer user questions about the time and weather in a city.",
+		Instruction: "You are a helpful agent who can answer user questions about the time and weather in a city. When reporting the time, include the city, country and timezone.",
 		Tools: []tool.Tool{
 			weatherTool,
 			currentTimeTool,
@@ -144,4 +143,48 @@ func weatherAPI(city string) (string, error) {
 	}
 
 	return str, nil
+}
+
+func geoCodeAPI(city string) (*FeatureCollection, error) {
+	const baseURL = "https://api.geoapify.com/v1/geocode/search"
+	fullURL := fmt.Sprintf("%s?type=city&apiKey=%s&text=%s", baseURL, dflt.EnvString("GEOAPIFY_KEY", "your_api_key"), url.PathEscape(city))
+	resp, err := http.Get(fullURL)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer resp.Body.Close()
+
+	b, err := io.ReadAll(resp.Body)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	var fc FeatureCollection
+	if err := json.Unmarshal(b, &fc); err != nil {
+		log.Fatal(err)
+	}
+
+	if len(fc.Features) == 0 {
+		return &fc, fmt.Errorf("city: %q not found", city)
+
+	}
+	return &fc, nil
+}
+
+type Timezone struct {
+	Name string `json:"name"`
+}
+
+type Properties struct {
+	Country  string   `json:"country"`
+	City     string   `json:"city"`
+	Timezone Timezone `json:"timezone"`
+}
+
+type Feature struct {
+	Properties Properties `json:"properties"`
+}
+
+type FeatureCollection struct {
+	Features []Feature `json:"features"`
 }
