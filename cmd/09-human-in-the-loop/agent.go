@@ -25,9 +25,10 @@ func main() {
 			// Dev UI treat a later run's prompt as already answered.
 			// Mirrors adk-python (RequestInput.interrupt_id defaults to
 			// a fresh UUID).
+			userContent := ctx.UserContent().Parts[0].Text
 			if err := emit(workflow.NewRequestInputEvent(ctx, session.RequestInput{
 				InterruptID: "ask_name-" + uuid.NewString(),
-				Message:     "What's your name?",
+				Message:     "User input: " + userContent + ": What's your name?",
 			})); err != nil {
 				return nil, err
 			}
