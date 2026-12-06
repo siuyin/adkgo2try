@@ -34,6 +34,7 @@ func main() {
 // cityTime holds the data passed from the lookup step to the report step.
 type cityTime struct {
 	City     string
+	Info     string
 	TimeInfo string
 }
 
@@ -55,7 +56,7 @@ type cityInfo struct {
 //	             city_report_agent, completed_message_function)],
 //	)
 func newSequentialGetStarted() (agent.Agent, error) {
-	// Step 0: use an agent to produce a cityInfo struct
+	// Step 1: use an agent to produce a cityInfo struct
 	cityExtractorNode, err := workflow.NewAgentNodeTyped[any, cityInfo](
 		cityExtractor(),
 		workflow.NodeConfig{},
@@ -85,7 +86,7 @@ func newSequentialGetStarted() (agent.Agent, error) {
 	// Step 2: receive the city name and return structured time data.
 	lookupTimeNode := workflow.NewFunctionNode("lookup_time_function",
 		func(_ agent.Context, ci cityInfo) (cityTime, error) {
-			return cityTime{City: ci.City, TimeInfo: "10:10 AM"}, nil
+			return cityTime{City: ci.City, Info: ci.Info, TimeInfo: "10:10 AM"}, nil
 		},
 		workflow.NodeConfig{},
 	)
@@ -93,8 +94,8 @@ func newSequentialGetStarted() (agent.Agent, error) {
 	// Step 3: receive the cityTime struct and produce the final report string.
 	cityReportNode := workflow.NewFunctionNode("city_report_agent",
 		func(_ agent.Context, ct cityTime) (string, error) {
-			return fmt.Sprintf("It is %s in %s right now.\nWORKFLOW COMPLETED.",
-				ct.TimeInfo, ct.City), nil
+			return fmt.Sprintf("It is %s in %s (%s) right now.\nWORKFLOW COMPLETED.",
+				ct.TimeInfo, ct.City, ct.Info), nil
 		},
 		workflow.NodeConfig{},
 	)
