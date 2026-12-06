@@ -2,7 +2,11 @@ package main
 
 import (
 	"context"
+	"fmt"
+	"io"
 	"log"
+	"net/http"
+	"net/url"
 	"os"
 	"strings"
 	"time"
@@ -42,15 +46,16 @@ func main() {
 			Description: "Retrieves the current weather report for a specified city.",
 		},
 		func(ctx agent.Context, args CityArgs) (map[string]any, error) {
-			if strings.EqualFold(args.City, "new york") {
+			wthr, err := weatherAPI(args.City)
+			if err != nil {
 				return map[string]any{
-					"status": "success",
-					"report": "The weather in New York is sunny with a temperature of 25 degrees Celsius (77 degrees Fahrenheit).",
+					"status":        "error",
+					"error_message": error(err),
 				}, nil
 			}
 			return map[string]any{
-				"status":        "error",
-				"error_message": "Weather information for '" + args.City + "' is not available.",
+				"status": "success",
+				"report": wthr,
 			}, nil
 		},
 	)
@@ -117,4 +122,26 @@ func main() {
 	if err = l.Execute(ctx, config, os.Args[1:]); err != nil {
 		log.Fatalf("Run failed: %v\n\n%s", err, l.CommandLineSyntax())
 	}
+}
+
+func weatherAPI(city string) (string, error) {
+	const baseURL = "https://api.weatherapi.com/v1/current.json"
+	fullURL := fmt.Sprintf("%s?key=%s&q=%s", baseURL, dflt.EnvString("WEATHERAPI_KEY", "your_api_key"), url.PathEscape(city))
+	resp, err := http.Get(fullURL)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer resp.Body.Close()
+
+	b, err := io.ReadAll(resp.Body)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	str := string(b)
+	if strings.Contains(str, "error") {
+		return "", fmt.Errorf("weather info for %q not found.", city)
+	}
+
+	return str, nil
 }
