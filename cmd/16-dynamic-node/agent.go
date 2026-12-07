@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"os"
 	"strings"
@@ -15,6 +16,8 @@ import (
 )
 
 func main() {
+	fmt.Println("Enter a for hello, anything else for bye.")
+
 	helloNode := workflow.NewFunctionNode("hello_node",
 		func(_ agent.Context, s string) (string, error) { return "Hello World! " + s, nil },
 		workflow.NodeConfig{},
