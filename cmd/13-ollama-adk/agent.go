@@ -1,3 +1,8 @@
+// NOTE: NOTE: NOTE: This code no longer compiles in later version of adk go v2 !
+// Missing method Capabilities.
+//
+// Try adk go v2 / model /openapimodel instead.
+//
 // This code only compilies within a go workspace defined thus:
 //
 // go 1.26.5
