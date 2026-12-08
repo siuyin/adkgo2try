@@ -20,7 +20,7 @@ import (
 
 func main() {
 	ctx := context.Background()
-	apiKey := dflt.EnvString("OPENAPI_KEY", "none")
+	apiKey := dflt.EnvString("OPENAI_KEY", "none")
 	baseURL := dflt.EnvString("BASEURL", "http://localhost:11434/v1")
 	modelName := dflt.EnvString("MODEL", "qwen3.5:2b")
 	model, err := openaimodel.NewModel(ctx, modelName, &openaimodel.ClientConfig{
@@ -58,7 +58,7 @@ Provide the time report verbatim.
 Otherwise, do not guess. If you do not know the answer, reply with "I don't know"`,
 		GenerateContentConfig: &genai.GenerateContentConfig{
 			ThinkingConfig: &genai.ThinkingConfig{
-				ThinkingBudget: new((int32)(0)),
+				ThinkingBudget: new((int32)(dflt.EnvIntMust("THINK_BUDGET", 0))),
 			},
 		},
 		Tools: []tool.Tool{weatherTool, timeTool},
@@ -97,6 +97,6 @@ func getWeather(_ agent.Context, in cityInput) (toolOutput, error) {
 
 func getTime(_ agent.Context, in cityInput) (toolOutput, error) {
 	return toolOutput{
-		Report: fmt.Sprintf("%s timezone not available. Current UTC time is: %s", in.City, time.Now().Format(time.RFC822Z)),
+		Report: fmt.Sprintf("Current UTC time in %s is: %s", in.City, time.Now().Format(time.RFC1123)),
 	}, nil
 }
