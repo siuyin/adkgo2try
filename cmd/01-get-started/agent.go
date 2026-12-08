@@ -5,13 +5,16 @@ import (
 	"log"
 	"os"
 
+	"github.com/glebarez/sqlite"
 	"github.com/siuyin/dflt"
 	"google.golang.org/adk/v2/agent"
 	"google.golang.org/adk/v2/agent/llmagent"
 	"google.golang.org/adk/v2/cmd/launcher"
 	"google.golang.org/adk/v2/cmd/launcher/full"
 	"google.golang.org/adk/v2/model/gemini"
+	"google.golang.org/adk/v2/session/database"
 	"google.golang.org/adk/v2/tool"
+	"gorm.io/gorm"
 )
 
 func main() {
@@ -25,8 +28,19 @@ func main() {
 		//Tools:       []tool.Tool{geminitool.GoogleSearch{}},
 		Tools: []tool.Tool{},
 	})
+	sessSvc, err := database.NewSessionService(sqlite.Open("test.db"), &gorm.Config{})
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	if err := database.AutoMigrate(sessSvc); err != nil {
+		log.Fatal(err)
+	}
+
 	config := &launcher.Config{
-		AgentLoader: agent.NewSingleLoader(a),
+		//SessionService: session.InMemoryService(),
+		SessionService: sessSvc,
+		AgentLoader:    agent.NewSingleLoader(a),
 	}
 
 	l := full.NewLauncher()
