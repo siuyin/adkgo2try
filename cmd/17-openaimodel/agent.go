@@ -7,26 +7,19 @@ import (
 	"os"
 	"time"
 
+	"github.com/siuyin/adkgo2/mdl"
 	"github.com/siuyin/dflt"
 	"google.golang.org/adk/v2/agent"
 	"google.golang.org/adk/v2/agent/llmagent"
 	"google.golang.org/adk/v2/cmd/launcher"
 	"google.golang.org/adk/v2/cmd/launcher/full"
-	"google.golang.org/adk/v2/model/openaimodel"
 	"google.golang.org/adk/v2/tool"
 	"google.golang.org/adk/v2/tool/functiontool"
 	"google.golang.org/genai"
 )
 
 func main() {
-	ctx := context.Background()
-	apiKey := dflt.EnvString("OPENAI_KEY", "none")
-	baseURL := dflt.EnvString("BASEURL", "http://localhost:11434/v1")
-	modelName := dflt.EnvString("MODEL", "qwen3.5:2b")
-	model, err := openaimodel.NewModel(ctx, modelName, &openaimodel.ClientConfig{
-		APIKey:  apiKey,
-		BaseURL: baseURL,
-	})
+	model, err := mdl.OpenAI(dflt.EnvString("MODEL", "nvidia/nemotron-3.5-lightning-30b-a3b"))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -71,6 +64,7 @@ Otherwise, do not guess. If you do not know the answer, reply with "I don't know
 		AgentLoader: agent.NewSingleLoader(a),
 	}
 
+	ctx := context.Background()
 	l := full.NewLauncher()
 	if err = l.Execute(ctx, config, os.Args[1:]); err != nil {
 		log.Fatalf("Run failed: %v\n\n%s", err, l.CommandLineSyntax())
