@@ -15,6 +15,7 @@ import (
 	"google.golang.org/adk/v2/memory"
 	"google.golang.org/adk/v2/model/gemini"
 	"google.golang.org/adk/v2/session"
+	"google.golang.org/adk/v2/session/compaction"
 	"google.golang.org/adk/v2/session/database"
 	"google.golang.org/adk/v2/tool"
 	"gorm.io/gorm"
@@ -30,7 +31,8 @@ func main() {
 		Model:       model,
 		Instruction: "You help users research topics thoroughly.",
 		//Tools:       []tool.Tool{geminitool.GoogleSearch{}},
-		Tools: []tool.Tool{},
+		Tools:     []tool.Tool{},
+		OutputKey: "user:research_notes",
 	})
 
 	sessSvc, err := sqliteSessSvc()
@@ -38,9 +40,15 @@ func main() {
 		log.Fatal(err)
 	}
 
+	compactionCfg := &compaction.Config{
+		CompactionInterval: 2,
+		OverlapSize:        1,
+	}
+
 	config := &launcher.Config{
 		//SessionService: session.InMemoryService(),
 		SessionService: sessSvc,
+		Compaction:     compactionCfg,
 		MemoryService:  memory.InMemoryService(),
 		AgentLoader:    agent.NewSingleLoader(a),
 	}
