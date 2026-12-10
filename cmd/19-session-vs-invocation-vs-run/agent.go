@@ -77,7 +77,7 @@ func main() {
 		log.Fatalf("create runner: %v", err)
 	}
 
-	for turn, prompt := range []string{"First turn", "Second turn"} {
+	for turn, prompt := range []string{"First turn", "Second turn", "Third turn"} {
 		fmt.Printf("--- Turn %d (%s) ---\n", turn+1, prompt)
 		userMsg := genai.NewContentFromText(prompt, genai.RoleUser)
 		for _, err := range r.Run(ctx, userID, sessID, userMsg, agent.RunConfig{}) {
