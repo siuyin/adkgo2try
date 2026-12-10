@@ -5,10 +5,12 @@ import (
 	"fmt"
 	"iter"
 	"log"
+	"os"
 
 	"github.com/google/uuid"
 	"google.golang.org/adk/v2/agent"
-	"google.golang.org/adk/v2/runner"
+	"google.golang.org/adk/v2/cmd/launcher"
+	"google.golang.org/adk/v2/cmd/launcher/full"
 	"google.golang.org/adk/v2/session"
 	"google.golang.org/genai"
 )
@@ -45,8 +47,6 @@ func runIDInspector(name string) func(ctx agent.InvocationContext) iter.Seq2[*se
 
 func main() {
 	ctx := context.Background()
-	const appName = "id_demo_app"
-	const userID = "user_1"
 	const agentName = "inspector"
 
 	inspectorAgent, err := agent.New(agent.Config{
@@ -58,32 +58,13 @@ func main() {
 		log.Fatalf("create agent: %v", err)
 	}
 
-	sessionService := session.InMemoryService()
-	created, err := sessionService.Create(ctx, &session.CreateRequest{
-		AppName: appName,
-		UserID:  userID,
-	})
-	if err != nil {
-		log.Fatalf("create session: %v", err)
-	}
-	sessID := created.Session.ID()
-
-	r, err := runner.New(runner.Config{
-		AppName:        appName,
-		Agent:          inspectorAgent,
-		SessionService: sessionService,
-	})
-	if err != nil {
-		log.Fatalf("create runner: %v", err)
+	config := &launcher.Config{
+		SessionService: session.InMemoryService(),
+		AgentLoader:    agent.NewSingleLoader(inspectorAgent),
 	}
 
-	for turn, prompt := range []string{"First turn", "Second turn", "Third turn"} {
-		fmt.Printf("--- Turn %d (%s) ---\n", turn+1, prompt)
-		userMsg := genai.NewContentFromText(prompt, genai.RoleUser)
-		for _, err := range r.Run(ctx, userID, sessID, userMsg, agent.RunConfig{}) {
-			if err != nil {
-				log.Fatalf("run error: %v", err)
-			}
-		}
+	l := full.NewLauncher()
+	if err := l.Execute(ctx, config, os.Args[1:]); err != nil {
+		log.Fatalf("run failed: %v\n\n%s", err, l.CommandLineSyntax())
 	}
 }
