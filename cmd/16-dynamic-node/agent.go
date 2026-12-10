@@ -29,13 +29,12 @@ func main() {
 
 	// A Dynamic Node can activate nodes via code.
 	myWorkflow := workflow.NewDynamicNode("my_workflow",
-		func(ctx agent.Context, _ string, _ func(*session.Event) error) (string, error) {
-			userContent := strings.TrimSpace(ctx.UserContent().Parts[0].Text)
-			if userContent == "a" {
-				return workflow.RunNode[string](ctx, helloNode, "hello: "+userContent)
+		func(ctx agent.Context, inp string, _ func(*session.Event) error) (string, error) {
+			if strings.TrimSpace(inp) == "a" {
+				return workflow.RunNode[string](ctx, helloNode, "hello: "+inp)
 			}
 
-			return workflow.RunNode[string](ctx, byeNode, "Bye: "+userContent)
+			return workflow.RunNode[string](ctx, byeNode, "Bye: "+inp)
 		},
 		workflow.NodeConfig{},
 	)
