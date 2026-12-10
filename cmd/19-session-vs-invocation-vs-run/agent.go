@@ -31,7 +31,7 @@ func runIDInspector(name string) func(ctx agent.InvocationContext) iter.Seq2[*se
 					"agent=%s step=%d | sessionID=%s | invocationID=%s | runID=%s",
 					name, step, sessionID, invocationID, runID,
 				)
-				fmt.Println(msg)
+				fmt.Printf("\n%s\n", msg)
 
 				ev := session.NewEvent(ctx, invocationID)
 				ev.Author = name
