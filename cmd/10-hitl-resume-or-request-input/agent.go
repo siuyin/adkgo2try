@@ -2,10 +2,10 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"os"
 
-	"github.com/google/uuid"
 	"google.golang.org/adk/v2/agent"
 	"google.golang.org/adk/v2/agent/workflowagent"
 	"google.golang.org/adk/v2/cmd/launcher"
@@ -31,25 +31,35 @@ func main() {
 }
 
 func newResumeOrRequestInputAgent() (agent.Agent, error) {
+	rerun := true
+
 	ask := workflow.NewEmittingFunctionNode("ask",
-		func(ctx agent.Context, _ any, emit func(*session.Event) error) (*float64, error) {
+		func(ctx agent.Context, label string, emit func(*session.Event) error) (*float64, error) {
+			log.Printf("Run label: %s, invocationID: %s\n", label, ctx.InvocationID())
+
 			reply, err := workflow.ResumeOrRequestInput(ctx, emit, session.RequestInput{
-				InterruptID: "myID-" + uuid.NewString(), Message: "Enter a number",
+				//InterruptID: "myID-" + uuid.NewString(), Message: "Enter a number", // does not work as rerun from the top generates a fresh new ID
+				InterruptID: "numID-" + ctx.InvocationID(), Message: "Enter a number", // works: because invocation id is generated fresh only on a new invocation. It is stable within an invocation.
 			})
 			if err != nil {
 				// ErrNodeInterrupted on first pass — workflow pauses here.
 				return nil, err
 			}
 
-			numP, _ := reply.(*float64)
-			return numP, nil
-		}, workflow.NodeConfig{})
+			num, ok := reply.(float64)
+			if !ok {
+				return nil, fmt.Errorf("could not parse number")
+			}
+			log.Printf("After resume or request input. invocationID: %s, runID:%s, userInput: %v\n", ctx.InvocationID(), ctx.RunID(), num)
+			num = num + 1
 
-	rerun := true
+			return &num, nil
+		}, workflow.NodeConfig{RerunOnResume: &rerun}) // try rerun=false, the num+1 is skipped
+
 	double := workflow.NewFunctionNode("double",
 		func(_ agent.Context, inp *float64) (float64, error) {
 			return (*inp) * 2.0, nil
-		}, workflow.NodeConfig{RerunOnResume: &rerun})
+		}, workflow.NodeConfig{})
 
 	return workflowagent.New(workflowagent.Config{
 		Name:        "hitl_resume_or_request_input",
