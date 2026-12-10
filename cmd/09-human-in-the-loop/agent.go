@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"strings"
 
 	"github.com/google/uuid"
 
@@ -19,16 +20,15 @@ import (
 func main() {
 	ctx := context.Background()
 
-	ask := workflow.NewEmittingFunctionNode[any, any]("ask_name",
-		func(ctx agent.Context, _ any, emit func(*session.Event) error) (any, error) {
+	ask := workflow.NewEmittingFunctionNode("ask_name",
+		func(ctx agent.Context, inp string, emit func(*session.Event) error) (any, error) {
 			// Unique InterruptID per request: a reused ID would let the
 			// Dev UI treat a later run's prompt as already answered.
 			// Mirrors adk-python (RequestInput.interrupt_id defaults to
 			// a fresh UUID).
-			userContent := ctx.UserContent().Parts[0].Text
 			if err := emit(workflow.NewRequestInputEvent(ctx, session.RequestInput{
 				InterruptID: "ask_name-" + uuid.NewString(),
-				Message:     "User input: " + userContent + ": What's your name?",
+				Message:     "User input: " + strings.TrimSpace(inp) + ": What's your name?",
 			})); err != nil {
 				return nil, err
 			}
