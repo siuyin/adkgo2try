@@ -108,7 +108,7 @@ func decisionModel(msg string) string {
 	req := operations.CreateDecisionRequest{
 		APIVersion: &apiVer,
 		Body: decisions.CreateDecisionRequest{
-			Model: "gemini-decision-1",
+			Model: "gemini-decision-2",
 			Input: decisions.Input{Str: &inp, Type: decisions.InputTypeStr},
 			Questions: map[string]decisions.Question{
 				"department": decisions.Question{

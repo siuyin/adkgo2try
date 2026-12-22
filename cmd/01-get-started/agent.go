@@ -23,6 +23,7 @@ import (
 )
 
 func main() {
+	// Try MODEL=gemini-4-live go run ./cmd/01-get-started, or MODEL=gemini-3.8-live and click on the phone icon in ADK webui.
 	modelName := dflt.EnvString("MODEL", "gemini-3.5-flash-lite")
 	ctx := context.Background()
 	model, _ := gemini.NewModel(ctx, modelName, nil)

@@ -1,6 +1,6 @@
 module github.com/siuyin/adkgo2
 
-go 1.26.11
+go 1.26.12
 
 require (
 	github.com/craigh33/adk-go-ollama v1.0.11
@@ -8,8 +8,8 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/modelcontextprotocol/go-sdk v1.8.0
 	github.com/siuyin/dflt v0.0.0-20230329062002-0475f4d54412
-	google.golang.org/adk/v2 v2.9.0
-	google.golang.org/genai v1.80.0
+	google.golang.org/adk/v2 v2.11.0
+	google.golang.org/genai v1.85.0
 	gorm.io/gorm v1.31.2
 )
 
